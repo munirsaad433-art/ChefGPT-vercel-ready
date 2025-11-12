@@ -1,0 +1,93 @@
+import { Switch, Route } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { Navigation } from "./components/navigation";
+import { Footer } from "@/components/Footer";
+import { Toaster } from "@/components/ui/toaster";
+import Landing from "@/pages/landing";
+import Dashboard from "@/pages/dashboard";
+import PantryChef from "@/pages/pantry-chef";
+import MealPlanChef from "@/pages/meal-plan-chef";
+import MasterChef from "@/pages/master-chef";
+import MacrosChef from "@/pages/macros-chef";
+import MixologyMaestro from "@/pages/mixology-maestro";
+import CalorieTracking from "@/pages/calorie-tracker";
+import Pricing from "@/pages/pricing";
+import Profile from "@/pages/Profile";
+import Recipes from "@/pages/Recipes";
+import Pantry from "@/pages/pantry";
+import NotFound from "@/pages/not-found";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
+function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <LoadingSpinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-600">Loading ChefGPT...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navigation />
+      <main className="flex-1">
+        <Switch>
+          {!isAuthenticated ? (
+            <>
+              <Route path="/" component={Landing} />
+              <Route path="/pricing" component={Pricing} />
+              <Route path="/pantry-chef" component={PantryChef} />
+              <Route path="/meal-plan-chef" component={MealPlanChef} />
+              <Route path="/master-chef" component={MasterChef} />
+              <Route path="/macros-chef" component={MacrosChef} />
+              <Route path="/mixology" component={MixologyMaestro} />
+            </>
+          ) : (
+            <>
+              <Route path="/" component={Dashboard} />
+              <Route path="/dashboard" component={Dashboard} />
+              <Route path="/pantry-chef" component={PantryChef} />
+              <Route path="/meal-plan-chef" component={MealPlanChef} />
+              <Route path="/master-chef" component={MasterChef} />
+              <Route path="/macros-chef" component={MacrosChef} />
+              <Route path="/mixology" component={MixologyMaestro} />
+              <Route path="/calories" component={CalorieTracking} />
+              <Route path="/recipes" component={Recipes} />
+              <Route path="/pantry" component={Pantry} />
+              <Route path="/profile" component={Profile} />
+              <Route path="/pricing" component={Pricing} />
+            </>
+          )}
+          <Route component={NotFound} />
+        </Switch>
+      </main>
+      <Footer />
+      <Toaster />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Router />
+    </QueryClientProvider>
+  );
+}
+
+export default App;
